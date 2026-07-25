@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ProofLab Network Workspace</title><link rel="stylesheet" href="assets/css/workspaces.css"></head>
+<body><div class="workspace">
+<header class="workspaceHeader"><div class="titleBlock"><h1>World Lexical Language Network · Network Workspace</h1><p>Detached view of the current lexical network. This window does not recalculate LDND.</p></div><div class="toolbar">
+<button id="zoomInBtn">Zoom +</button><button id="zoomOutBtn">Zoom −</button><button id="fitBtn">Fit Network</button><button id="resetBtn">Reset View</button>
+<label class="toolField">Labels <select id="labelMode"><option value="smart">Smart</option><option value="selected">Selected only</option><option value="all">All</option><option value="none">None</option></select></label>
+<label class="toolField">Focus country <select id="focusCountry"><option value="all">All selected countries</option></select></label>
+<label class="toolField">Community <select id="communityFocus"><option value="all">All communities</option></select></label>
+<button id="nodesCsvBtn">Nodes CSV</button><button id="edgesCsvBtn">Edges CSV</button><button id="fullscreenBtn" class="primary">⛶ Full Screen</button>
+</div></header>
+<main class="networkStage"><canvas id="workspaceCanvas"></canvas><div id="emptyState" class="emptyState">Waiting for the current lexical network from the main ProofLab window…</div><div id="legendPanel" class="legendPanel" hidden></div><div id="floatingInspector" class="floatingInspector" hidden></div></main>
+<footer class="workspaceFooter"><span id="statusText">No network snapshot received.</span><span>Created by: Engr. Bob Mathew D. Sunga, MSc</span></footer>
+</div><script src="assets/js/network-workspace.js"></script></body></html>

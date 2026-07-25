@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProofLab: World Lexical Language Network — Phase C Corrective Country Workflow</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <div>
+      <h1>ProofLab: World Lexical Language Network</h1>
+      <p>Language-to-language networks derived from ASJP basic-vocabulary similarity. Country remains language metadata only.</p>
+    </div>
+  </div>
+  <div class="headerRight">
+    <span class="badge">Phase C · Country Workflow Fix</span>
+    <span class="badge">ASJP v21 lexical model</span>
+    <span class="badge" id="catalogBadge">Loading catalogue…</span>
+  </div>
+</header>
+
+<div class="main" id="mainGrid">
+  <section class="panel controls" id="controlsPanel">
+    <div class="panelHead"><span>Lexical Network Controls</span><button id="collapseControlsBtn" class="collapseBtn" title="Collapse controls">◀</button></div>
+    <div class="panelBody">
+      <div id="loadNotice" class="notice">Loading the official ASJP language catalogue and Glottolog country metadata…</div>
+
+      <div class="group">
+        <div class="groupTitle">1. Computation & language population</div>
+        <label for="computationMode">Computation mode</label>
+        <select id="computationMode">
+          <option value="live">Live pairwise analysis</option>
+          <option value="precomputed" id="precomputedModeOption" disabled>Global precomputed network — load edge CSV first</option>
+        </select>
+        <div id="computationStatus" class="small statusNote">Live mode calculates LDND from the selected ASJP wordlists.</div>
+
+        <label for="selectionMode" style="margin-top:10px">Language selection mode</label>
+        <select id="selectionMode">
+          <option value="all">All languages from selected countries</option>
+          <option value="filtered">All languages matching additional filters</option>
+          <option value="custom">Custom number from selected-country population</option>
+          <option value="manual">Manual language selection</option>
+          <option value="auto">Automatic performance mode</option>
+        </select>
+
+        <div class="countrySelectorBlock" style="margin-top:10px">
+          <div class="selectorTitleRow">
+            <label style="margin:0">Countries</label>
+            <span class="tiny">Population filter only · never a network node</span>
+          </div>
+          <div style="margin-top:7px"><label for="countrySearch">Search countries</label><input id="countrySearch" type="text" placeholder="Philippines, Indonesia, India…"></div>
+          <div class="row compactRow" style="margin-top:8px">
+            <button id="selectAllCountriesBtn">Select All Filtered</button>
+            <button id="clearCountriesBtn">Clear Countries</button>
+          </div>
+          <div class="manualHeader"><span id="countrySelectedCount">0 selected · country required</span><span id="countryVisibleCount">0 shown</span></div>
+          <div id="countrySelectionList" class="countrySelectionList"></div>
+          <div class="small"><b>Country selection is required.</b> The analysis uses all languages associated with the selected countries. Country remains metadata and a population filter only; it never becomes a node or an edge rule.</div>
+        </div>
+
+        <div class="grid2" style="margin-top:10px">
+          <div><label for="familyFilter">Family</label><select id="familyFilter"><option value="all">All families</option></select></div>
+          <div><label for="macroFilter">Macroarea</label><select id="macroFilter"><option value="all">All macroareas</option></select></div>
+        </div>
+        <div style="margin-top:8px"><label for="catalogSearch">Filter / search catalogue</label><input id="catalogSearch" type="text" placeholder="Language, ISO, Glottocode, family, country…"></div>
+
+        <div id="customCountWrap" class="selectionModePanel" style="display:none">
+          <label for="customCount">Number of languages</label>
+          <input id="customCount" type="number" min="2" step="1" value="500">
+          <div class="small">The requested number is drawn from the current filtered universe using a family-stratified round-robin sample. It is not silently reduced.</div>
+        </div>
+
+        <div id="manualSelectionWrap" class="selectionModePanel" style="display:none">
+          <label for="manualSearch">Search manual selector</label>
+          <input id="manualSearch" type="text" placeholder="Search within the current filters…">
+          <div class="row compactRow" style="margin-top:8px">
+            <button id="selectAllFilteredBtn">Select All Filtered</button>
+            <button id="selectVisibleManualBtn">Select Visible</button>
+            <button id="clearManualBtn">Clear</button>
+          </div>
+          <div class="manualHeader"><span id="manualSelectedCount">0 selected</span><span id="manualVisibleCount">0 shown</span></div>
+          <div id="manualLanguageList" class="manualLanguageList"></div>
+          <div class="small">The selector renders up to 300 matching rows at a time. “Select All Filtered” can select the full filtered universe.</div>
+        </div>
+
+        <div id="selectionPreview" class="notice good selectionPreview">Waiting for catalogue.</div>
+      </div>
+
+      <div class="group">
+        <div class="groupTitle">2. Lexical similarity model</div>
+        <div class="notice good"><b>Network definition:</b> node = language; edge = lexical similarity; weight = 1 − LDND. Country is sub-information only.</div>
+        <div class="methodCard" style="margin-top:10px">
+          <div class="methodCardTitle">Lexical Coverage Requirement</div>
+          <div class="methodValue">28 attested non-loan basic-vocabulary items per language</div>
+          <div class="small">Fixed ASJP default treatment. Languages below this requirement are excluded from live LDND calculation.</div>
+        </div>
+        <div style="margin-top:10px"><div class="rangeLine"><label for="simThreshold" style="margin:0">Similarity threshold</label><span class="rangeValue" id="simThresholdVal">0.15</span></div><input id="simThreshold" type="range" min="0" max="0.8" step="0.01" value="0.15"></div>
+        <div style="margin-top:10px"><div class="rangeLine"><label for="nearestK" style="margin:0">Nearest neighbors per language</label><span class="rangeValue" id="nearestKVal">4</span></div><input id="nearestK" type="range" min="1" max="24" step="1" value="4"></div>
+        <div class="tiny" style="margin-top:9px"><b>Similarity:</b> S = 1 − LDND. Loan-marked forms are excluded. Path distance uses d = 1 − S.</div>
+      </div>
+
+      <div class="group">
+        <div class="groupTitle">3. Community & visual encoding</div>
+        <div class="grid2">
+          <div><label for="communityAlgorithm">Community algorithm</label><select id="communityAlgorithm"><option value="louvain">Weighted Louvain</option><option value="label">Weighted label propagation</option></select></div>
+          <div><label for="communityFocus">Community focus</label><select id="communityFocus"><option value="all">All communities</option></select></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label for="colorMode">Color nodes by</label><select id="colorMode"><option value="community">Community</option><option value="family">Language family</option><option value="macroarea">Macroarea</option><option value="degree">Degree</option><option value="strength">Weighted strength</option><option value="betweenness">Betweenness</option><option value="clustering">Clustering coefficient</option></select></div>
+          <div><label for="sizeMode">Node size by</label><select id="sizeMode"><option value="strength">Weighted strength</option><option value="degree">Degree</option><option value="betweenness">Betweenness</option><option value="closeness">Closeness</option><option value="eigenvector">Eigenvector</option><option value="clustering">Clustering</option><option value="uniform">Uniform</option></select></div>
+        </div>
+        <div style="margin-top:8px"><label for="focusCountry">Focus country</label><select id="focusCountry"><option value="all">All selected countries</option></select></div>
+        <div class="tiny" style="margin-top:7px">Node fill preserves the selected network encoding. The outer node ring shows selected-country membership; languages associated with multiple selected countries use segmented rings.</div>
+      </div>
+
+      <div class="group">
+        <div class="groupTitle">4. Layout</div>
+        <div class="grid2">
+          <div><label for="layoutMode">Layout</label><select id="layoutMode"><option value="community">Community clusters</option><option value="force">Force directed</option><option value="circular">Circular</option><option value="concentric">Centrality rings</option><option value="communityRadial">Community radial</option></select></div>
+          <div><label for="ringMetric">Ring metric</label><select id="ringMetric"><option value="betweenness">Betweenness</option><option value="strength">Weighted strength</option><option value="degree">Degree</option><option value="closeness">Closeness</option><option value="eigenvector">Eigenvector</option></select></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label for="labelMode">Labels</label><select id="labelMode"><option value="smart">Smart</option><option value="selected">Selected only</option><option value="all">All</option><option value="none">None</option></select></div>
+          <div><label for="layoutJitter">Cluster spread</label><select id="layoutJitter"><option value="compact">Compact</option><option value="normal" selected>Normal</option><option value="wide">Wide</option></select></div>
+        </div>
+        <div class="row" style="margin-top:9px"><button id="buildBtn" class="primary" disabled>Build Lexical Network</button><button id="relayoutBtn" disabled>Apply Layout</button><button id="fitBtn">Fit View</button></div>
+        <div class="progress"><div id="progressBar"></div></div><div class="small" id="progressText" style="margin-top:6px">Waiting for language catalogue.</div>
+      </div>
+
+      <div class="group">
+        <div class="groupTitle">Analysis population & treatment</div>
+        <div class="dataStatus populationGrid">
+          <div class="stat"><span>Available</span><b id="popAvailable">0</b></div>
+          <div class="stat"><span>From selected countries</span><b id="popMatches">0</b></div>
+          <div class="stat"><span>Requested / selected</span><b id="popSelected">0</b></div>
+          <div class="stat"><span>Eligible</span><b id="popEligible">0</b></div>
+          <div class="stat"><span>Excluded: below 28 items</span><b id="popCoverageExcluded">0</b></div>
+          <div class="stat"><span>Excluded: no comparison</span><b id="popComparisonExcluded">0</b></div>
+          <div class="stat"><span>Graph nodes</span><b id="popVisible">0</b></div>
+          <div class="stat"><span>Lexical edges</span><b id="popEdges">0</b></div>
+        </div>
+        <div id="analysisTransparency" class="small statusNote">No analysis built yet.</div>
+      </div>
+
+      <div class="group">
+        <div class="groupTitle">Network summary</div>
+        <div class="summaryGrid">
+          <div class="stat"><span>Languages</span><b id="statNodes">0</b></div><div class="stat"><span>Edges</span><b id="statEdges">0</b></div><div class="stat"><span>Communities</span><b id="statCommunities">0</b></div>
+          <div class="stat"><span>Modularity</span><b id="statModularity">—</b></div><div class="stat"><span>Components</span><b id="statComponents">0</b></div><div class="stat"><span>Isolates</span><b id="statIsolates">0</b></div>
+          <div class="stat"><span>Density</span><b id="statDensity">—</b></div><div class="stat"><span>Avg degree</span><b id="statAvgDegree">—</b></div><div class="stat"><span>Avg strength</span><b id="statAvgStrength">—</b></div>
+          <div class="stat"><span>Avg clustering</span><b id="statClustering">—</b></div><div class="stat"><span>Transitivity</span><b id="statTransitivity">—</b></div><div class="stat"><span>Avg similarity</span><b id="statSimilarity">—</b></div>
+          <div class="stat"><span>Diameter</span><b id="statDiameter">—</b></div><div class="stat"><span>Avg path length</span><b id="statPathLength">—</b></div><div class="stat"><span>Largest comp.</span><b id="statLargestComponent">—</b></div>
+        </div>
+      </div>
+
+      <details>
+        <summary>Data inputs & manual fallback</summary>
+        <div class="small" style="margin-top:7px">Use local files when automatic source loading fails or when supplying a precomputed sparse lexical network.</div>
+        <div class="fileGrid">
+          <div class="fileBox"><label>ASJP v21 languages.csv</label><input id="asjpLangFile" type="file" accept=".csv,text/csv"></div>
+          <div class="fileBox"><label>ASJP v21 forms.csv</label><input id="asjpFormsFile" type="file" accept=".csv,text/csv"></div>
+          <div class="fileBox"><label>Glottolog languages.csv</label><input id="glottoFile" type="file" accept=".csv,text/csv"></div>
+          <div class="fileBox"><label>Precomputed lexical edges CSV</label><input id="precomputedEdgesFile" type="file" accept=".csv,text/csv"><div class="tiny">Accepts Source/Target plus Similarity or LDND. The app's own Edges CSV export is directly reusable.</div></div>
+        </div>
+        <div class="row" style="margin-top:8px"><button id="loadManualBtn">Load Catalogue Files</button><button id="loadPrecomputedBtn">Load Precomputed Edges</button></div>
+        <div id="precomputedStatus" class="small statusNote">No precomputed edge dataset loaded.</div>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel viewer">
+    <canvas id="networkCanvas"></canvas>
+    <div class="canvasLegend"><b>World lexical language network</b><div>● Node = language.</div><div>— Edge = ASJP lexical similarity (1 − LDND).</div><div>Node fill = selected network encoding.</div><div>Outer ring = selected-country membership.</div><div id="countryRingLegend" class="countryRingLegend"><div class="tiny">Select at least one country to display country-ring colors.</div></div></div>
+    <div class="canvasTools"><button id="openNetworkWorkspaceBtn" class="workspaceLaunchBtn">↗ Open Network Workspace</button><button id="zoomInBtn">Zoom +</button><button id="zoomOutBtn">Zoom −</button><button id="resetZoomBtn">Reset Zoom</button><button id="exportNodesBtn">Nodes CSV</button><button id="exportEdgesBtn">Edges CSV</button></div>
+    <div id="tooltip" class="tooltip"></div>
+    <div class="canvasStatus"><span id="canvasStatusText">No lexical network built yet.</span><span>Created by: Engr. Bob Mathew D. Sunga, MSc</span></div>
+  </section>
+
+  <section class="panel inspector">
+    <div class="panelHead"><span>Analysis & Language Inspector</span></div>
+    <div class="panelBody">
+      <div id="selectionBox" class="infoBox selectionInspector"><b>No language selected</b><div class="small" style="margin-top:6px">Build the lexical network, then click a language node.</div></div>
+      <div class="infoBox pathBox"><b>Shortest lexical path</b><div class="grid2" style="margin-top:8px"><div><label for="pathSource">From</label><select id="pathSource"></select></div><div><label for="pathTarget">To</label><select id="pathTarget"></select></div></div><div class="row" style="margin-top:8px"><button id="findPathBtn">Find Path</button><button id="clearPathBtn">Clear</button></div><div id="pathResult" class="pathSteps small">Select two visible languages.</div></div>
+      <div class="infoBox rankingHeader">
+        <div class="rankingTitleRow"><div><b>Network ranking</b><div class="tiny">Metrics reflect the current threshold, nearest-neighbor setting, and lexical graph.</div></div><div class="workspaceActionGroup"><button id="openRankingWorkspaceBtn" class="workspaceLaunchBtn">↗ Open Ranking Workspace</button><button id="exportRankingBtn">Export Filtered Ranking</button></div></div>
+        <div class="rankingControls">
+          <div class="rankingSearch"><label for="rankingSearch">Search ranking</label><input id="rankingSearch" type="text" placeholder="Language, country, community, family, ISO, Glottocode…"></div>
+          <div><label for="rankingPageSize">Show</label><select id="rankingPageSize"><option value="25">25</option><option value="50" selected>50</option><option value="100">100</option><option value="250">250</option><option value="all">All filtered</option></select></div>
+          <div class="rankingButtons"><button id="clearRankingSearchBtn">Clear Search</button></div>
+        </div>
+        <div class="rankingFooter"><span id="rankingStatus">No ranking available.</span><span class="row"><button id="rankingPrevBtn">Previous</button><span id="rankingPageLabel">Page 1</span><button id="rankingNextBtn">Next</button></span></div>
+      </div>
+      <div class="tableWrap rankingTableWrap">
+        <table class="rankingTable">
+          <thead><tr>
+            <th class="stickyRank sortable" data-sort="rank"># <span class="sortMark"></span></th>
+            <th class="stickyLanguage sortable" data-sort="language">Language <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="country">Country <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="community">Comm. <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="degree">Degree <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="strength">Strength <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="betweenness">Betweenness <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="closeness">Closeness <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="eigenvector">Eigenvector <span class="sortMark"></span></th>
+            <th class="sortable" data-sort="clustering">Clustering <span class="sortMark"></span></th>
+          </tr></thead>
+          <tbody id="rankingBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer><div>Primary lexical data: ASJP Database v21. Country metadata: Glottolog CLDF. Communities are inferred from the lexical network, not assigned from language family.</div><div><b>Engr. Bob Mathew D. Sunga, MSc</b></div></footer>
+</div>
+
+<div id="largeAnalysisModal" class="modalOverlay" aria-hidden="true">
+  <div class="modalCard">
+    <h2>Large live analysis requested</h2>
+    <div id="largeAnalysisMessage" class="modalText"></div>
+    <div class="notice bad" style="margin-top:10px">The app will not silently reduce your requested language population. Continuing means the browser worker will attempt the full requested pairwise comparison workload.</div>
+    <div class="row modalActions"><button id="cancelBuildBtn">Cancel</button><button id="switchPrecomputedBtn">Use Global Precomputed Network</button><button id="continueLiveBtn" class="primary">Continue Live Analysis</button></div>
+  </div>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/utils.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/analysis.js"></script>
+<script src="assets/js/ui.js"></script>
+<script src="assets/js/layouts.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/workspace-bridge.js"></script>
+</body>
+</html>
